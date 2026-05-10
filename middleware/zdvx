@@ -1,0 +1,67 @@
+// ==============================================================
+// middleware/validate.js — Validation Result Runner
+// ==============================================================
+//
+// PURPOSE:
+//   Works together with express-validator.
+//   Validation rules are defined separately in validators/*.js
+//   This middleware RUNS those rules and returns errors if any fail.
+//
+// HOW express-validator WORKS (2-step process):
+//
+//   Step 1 — Define rules (in validators/auth.validator.js):
+//     body('email').isEmail().withMessage('Invalid email')
+//     body('password').isLength({ min: 8 }).withMessage('Min 8 chars')
+//     These rules run as middleware, flagging any validation errors.
+//
+//   Step 2 — Check results (this file):
+//     validationResult(req) collects all flagged errors.
+//     If there are errors → return 422 with error details.
+//     If no errors → call next() and proceed to controller.
+//
+// USAGE IN ROUTES:
+//   const { registerRules } = require('../validators/auth.validator');
+//   const validate = require('../middleware/validate');
+//
+//   router.post('/register',
+//     registerRules,   // Step 1: run the validation rules
+//     validate,        // Step 2: check results (this middleware)
+//     authController.register  // Step 3: actual handler (only runs if valid)
+//   );
+// ==============================================================
+
+const { validationResult } = require('express-validator');
+
+const validate = (req, res, next) => {
+
+  // --- Collect all validation errors from this request ---
+  // validationResult() reads the errors that express-validator
+  // attached to req during the rules middleware step
+  const errors = validationResult(req);
+
+  // --- If no errors, proceed to controller ---
+  if (errors.isEmpty()) {
+    return next();
+  }
+
+  // --- Format errors into a clean array ---
+  // errors.array() returns objects like:
+  // [{ type: 'field', msg: 'Invalid email', path: 'email', location: 'body' }]
+  // We extract only what the client needs: field name + message
+  const formattedErrors = errors.array().map((err) => ({
+    field:   err.path,    // which field failed (e.g. 'email', 'password')
+    message: err.msg,     // the error message we defined in validator
+  }));
+
+  // --- Return 422 Unprocessable Entity with all validation errors ---
+  // 422 = "I understand the request, but the data is invalid"
+  // 400 = "I don't understand the request" (wrong format/syntax)
+  // We return ALL errors at once so user can fix everything at once
+  return res.status(422).json({
+    success: false,
+    message: 'Validation failed. Please check the fields below.',
+    errors: formattedErrors,
+  });
+};
+
+module.exports = validate;

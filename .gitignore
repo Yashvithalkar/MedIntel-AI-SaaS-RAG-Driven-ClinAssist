@@ -1,0 +1,26 @@
+# ==============================================================
+# .gitignore — tells Git which files to NEVER track or push
+# ==============================================================
+
+# .env holds all secrets (passwords, API keys, JWT secret)
+# Pushing this to GitHub = security breach. NEVER commit it.
+.env
+
+# node_modules is huge (100MB+). Never push it.
+# Teammates run: npm install  — it rebuilds from package.json
+node_modules/
+
+# Uploaded files — store on S3 in production
+uploads/
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# IDE config
+.vscode/
+.idea/
+
+# Logs
+*.log
+logs/

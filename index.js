@@ -8,13 +8,18 @@ const cookieParser = require("cookie-parser");
 
 const authroutes = require("./routes/auth.routes");
 const patientRoutes = require("./routes/patient.routes");
-const doctorRoutes = require("./routes/doctor.routes");
+const doctorRoutes = require("./routes/doctor.routes");   
 
 const errorHandler = require("./middleware/errorHandler");
 
 const app = express();
 
 app.use(helmet());
+
+console.log("authroutes =", typeof authroutes);
+console.log("patientRoutes =", typeof patientRoutes);
+console.log("doctorRoutes =", typeof doctorRoutes);
+console.log("errorHandler =", typeof errorHandler);
 
 app.use(
   cors({

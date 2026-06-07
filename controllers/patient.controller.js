@@ -10,8 +10,7 @@ const getProfile = async (req, res, next) => {
   }
 };
 
-const getDiagnoses = async(req,res,next) = async (req,res,next) => {
-
+const getDiagnoses =  async (req,res,next) => {
 
   try {
     res.status(200).json({

@@ -3,7 +3,7 @@ const rbac = require('../middleware/rbac');
 const router = experss.Router();
 
 const auth = require('../middleware/auth');
-const rbac = require('../middleware/rbac');
+// const rbac = require('../middleware/rbac');
 const doctorController = require('../controllers/doctor.controller');
 
 
@@ -23,4 +23,4 @@ router.put("/diagnoses/:id/review",(req,res)=>{
 
 })
 
-mosule.exports = router  ;
+module.exports = router  ;
